@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AudioMoji</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎙️</text></svg>">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -32,100 +33,85 @@
         }
     </style>
 </head>
-<body class="flex items-center justify-center min-h-screen p-4">
+<body class="bg-slate-50 min-h-screen flex flex-col items-center justify-center p-4 sm:p-8">
 
-    <div class="w-full max-w-md bg-white rounded-[3rem] shadow-2xl overflow-hidden border-8 border-gray-900 relative h-[800px] flex flex-col">
-        <!-- Status Bar -->
-        <div class="h-12 bg-gray-900 flex justify-between items-center px-8 text-white text-xs font-medium">
-            <span>9:41</span>
-            <div class="flex gap-1.5 items-center">
-                <div class="w-4 h-4 rounded-full bg-white opacity-20"></div>
-                <div class="w-4 h-4 rounded-full bg-white opacity-20"></div>
-                <div class="w-6 h-3 rounded-sm border border-white opacity-40"></div>
-            </div>
-        </div>
-
+    <div class="w-full max-w-lg flex flex-col gap-8 relative">
         <!-- App Header -->
-        <div class="px-6 py-8">
-            <h1 class="text-2xl font-bold text-gray-800">AudioMoji</h1>
-            <p class="text-gray-500 text-sm">Tap emojis while recording</p>
+        <div class="text-center">
+            <h1 class="text-4xl font-black text-slate-900 tracking-tight">AudioMoji</h1>
+            <p class="text-slate-500 font-medium mt-2">Mix sound effects into your voice in real-time</p>
         </div>
 
-        <!-- Visualizer Area -->
-        <div class="flex-1 flex flex-col items-center justify-center px-6">
-            <div id="recordingStatus" class="hidden flex flex-col items-center">
-                <div class="w-32 h-32 bg-red-500 rounded-full flex items-center justify-center recording-pulse mb-4 shadow-lg shadow-red-200">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+        <!-- Main Interaction Area -->
+        <div class="flex flex-col items-center justify-center py-12 px-6 glass-morphism rounded-[3rem] shadow-xl relative overflow-hidden">
+            <!-- Background Decorative element -->
+            <div class="absolute -top-24 -right-24 w-64 h-64 bg-red-100 rounded-full blur-3xl opacity-50"></div>
+            <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-blue-100 rounded-full blur-3xl opacity-50"></div>
+
+            <button id="startStopBtn" class="relative z-10 group">
+                <div id="idleStatus" class="w-40 h-40 bg-red-500 rounded-full flex flex-col items-center justify-center shadow-2xl shadow-red-200 transform transition-all duration-300 group-hover:scale-105 active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
                     </svg>
                 </div>
-                <span class="text-red-500 font-semibold animate-pulse">RECORDING...</span>
-                <span id="timer" class="text-3xl font-bold text-gray-800 mt-2">00:00</span>
-            </div>
-
-            <div id="idleStatus" class="flex flex-col items-center">
-                <div class="w-32 h-32 bg-red-500 rounded-full flex items-center justify-center mb-4 shadow-lg shadow-red-200">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                    </svg>
-                </div>
-                <span class="text-gray-400 font-medium">Ready to record</span>
-            </div>
-
-            <!-- Result Audio Player (Hidden by default) -->
-            <div id="resultContainer" class="hidden w-full mt-6 bg-gray-50 p-4 rounded-2xl border border-gray-100">
-                <audio id="audioResult" controls class="w-full mb-3"></audio>
-                <a id="downloadBtn" href="#" download="audiomoji-message.webm" class="block w-full text-center py-2 bg-green-500 text-white rounded-xl font-semibold text-sm hover:bg-green-600 transition">Download Message</a>
-            </div>
-        </div>
-
-        <div class="px-6 pb-12">
-            <div class="grid grid-cols-4 gap-4">
-                <button onclick="playEmoji('laugh')" class="emoji-card aspect-square bg-gray-100 rounded-2xl flex items-center justify-center text-3xl hover:bg-gray-200 disabled:opacity-50">😂</button>
-                <button onclick="playEmoji('wow')" class="emoji-card aspect-square bg-gray-100 rounded-2xl flex items-center justify-center text-3xl hover:bg-gray-200 disabled:opacity-50">😮</button>
-                <button onclick="playEmoji('guitar')" class="emoji-card aspect-square bg-gray-100 rounded-2xl flex items-center justify-center text-3xl hover:bg-gray-200 disabled:opacity-50">🎸</button>
-                <button onclick="playEmoji('clap')" class="emoji-card aspect-square bg-gray-100 rounded-2xl flex items-center justify-center text-3xl hover:bg-gray-200 disabled:opacity-50">👏</button>
                 
-                <button onclick="playEmoji('fire')" class="emoji-card aspect-square bg-gray-100 rounded-2xl flex items-center justify-center text-3xl hover:bg-gray-200 disabled:opacity-50">🔥</button>
-                <button onclick="playEmoji('horn')" class="emoji-card aspect-square bg-gray-100 rounded-2xl flex items-center justify-center text-3xl hover:bg-gray-200 disabled:opacity-50">🎉</button>
-                <button onclick="playEmoji('wrong')" class="emoji-card aspect-square bg-gray-100 rounded-2xl flex items-center justify-center text-3xl hover:bg-gray-200 disabled:opacity-50">🚫</button>
-                <button onclick="playEmoji('right')" class="emoji-card aspect-square bg-gray-100 rounded-2xl flex items-center justify-center text-3xl hover:bg-gray-200 disabled:opacity-50">✅</button>
+                <div id="recordingStatus" class="hidden w-40 h-40 bg-red-600 rounded-full flex flex-col items-center justify-center shadow-2xl shadow-red-300 transform transition-all duration-300 relative overflow-hidden">
+                    <canvas id="visualizer" class="absolute inset-0 w-full h-full"></canvas>
+                    <div class="w-12 h-12 bg-white rounded-lg relative z-10"></div>
+                </div>
+            </button>
 
-                <button onclick="playEmoji('ghost')" class="emoji-card aspect-square bg-gray-100 rounded-2xl flex items-center justify-center text-3xl hover:bg-gray-200 disabled:opacity-50">👻</button>
-                <button onclick="playEmoji('dog')" class="emoji-card aspect-square bg-gray-100 rounded-2xl flex items-center justify-center text-3xl hover:bg-gray-200 disabled:opacity-50">🐶</button>
-                <button onclick="playEmoji('bell')" class="emoji-card aspect-square bg-gray-100 rounded-2xl flex items-center justify-center text-3xl hover:bg-gray-200 disabled:opacity-50">🔔</button>
-                <button onclick="playEmoji('cash')" class="emoji-card aspect-square bg-gray-100 rounded-2xl flex items-center justify-center text-3xl hover:bg-gray-200 disabled:opacity-50">💰</button>
+            <div class="mt-8 text-center z-10">
+                <div id="timer" class="text-5xl font-mono font-bold text-slate-800 tracking-tighter">00:00</div>
+                <div id="statusText" class="text-slate-400 font-bold uppercase tracking-widest text-xs mt-2">Tap to start</div>
+            </div>
+
+            <!-- Result Audio Player -->
+            <div id="resultContainer" class="hidden w-full max-w-xs mt-8 p-4 bg-white/50 backdrop-blur rounded-3xl border border-white/20 shadow-sm z-10">
+                <audio id="audioResult" controls class="w-full h-10 mb-4"></audio>
+                <a id="downloadBtn" href="#" download="audiomoji.webm" class="flex items-center justify-center gap-2 w-full py-3 bg-slate-900 text-white rounded-2xl font-bold text-sm hover:bg-black transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    Download Message
+                </a>
             </div>
         </div>
 
-        <!-- Controls -->
-        <div class="px-8 pb-10">
-            <button id="startStopBtn" class="w-full py-4 bg-gray-900 text-white rounded-2xl font-bold text-lg shadow-xl hover:bg-black transition-all transform active:scale-[0.98] flex items-center justify-center gap-3">
-                <svg id="btnIcon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="10" />
-                </svg>
-                <span id="btnText">Start Recording</span>
-            </button>
+        <!-- Emoji Grid -->
+        <div class="glass-morphism rounded-[2.5rem] p-6 shadow-lg">
+            <div class="grid grid-cols-4 gap-4">
+                <button onclick="playEmoji('laugh')" class="emoji-card aspect-square bg-white rounded-2xl flex items-center justify-center text-3xl shadow-sm hover:shadow-md transition-all disabled:opacity-30">😂</button>
+                <button onclick="playEmoji('wow')" class="emoji-card aspect-square bg-white rounded-2xl flex items-center justify-center text-3xl shadow-sm hover:shadow-md transition-all disabled:opacity-30">😮</button>
+                <button onclick="playEmoji('coin')" class="emoji-card aspect-square bg-white rounded-2xl flex items-center justify-center text-3xl shadow-sm hover:shadow-md transition-all disabled:opacity-30">🪙</button>
+                <button onclick="playEmoji('clap')" class="emoji-card aspect-square bg-white rounded-2xl flex items-center justify-center text-3xl shadow-sm hover:shadow-md transition-all disabled:opacity-30">👏</button>
+                
+                <button onclick="playEmoji('fire')" class="emoji-card aspect-square bg-white rounded-2xl flex items-center justify-center text-3xl shadow-sm hover:shadow-md transition-all disabled:opacity-30">🔥</button>
+                <button onclick="playEmoji('horn')" class="emoji-card aspect-square bg-white rounded-2xl flex items-center justify-center text-3xl shadow-sm hover:shadow-md transition-all disabled:opacity-30">🎉</button>
+                <button onclick="playEmoji('wrong')" class="emoji-card aspect-square bg-white rounded-2xl flex items-center justify-center text-3xl shadow-sm hover:shadow-md transition-all disabled:opacity-30">🚫</button>
+                <button onclick="playEmoji('right')" class="emoji-card aspect-square bg-white rounded-2xl flex items-center justify-center text-3xl shadow-sm hover:shadow-md transition-all disabled:opacity-30">✅</button>
+                <button onclick="playEmoji('ghost')" class="emoji-card aspect-square bg-white rounded-2xl flex items-center justify-center text-3xl shadow-sm hover:shadow-md transition-all disabled:opacity-30">👻</button>
+                <button onclick="playEmoji('dog')" class="emoji-card aspect-square bg-white rounded-2xl flex items-center justify-center text-3xl shadow-sm hover:shadow-md transition-all disabled:opacity-30">🐶</button>
+                <button onclick="playEmoji('bell')" class="emoji-card aspect-square bg-white rounded-2xl flex items-center justify-center text-3xl shadow-sm hover:shadow-md transition-all disabled:opacity-30">🔔</button>
+                <button onclick="playEmoji('cash')" class="emoji-card aspect-square bg-white rounded-2xl flex items-center justify-center text-3xl shadow-sm hover:shadow-md transition-all disabled:opacity-30">💰</button>
+            </div>
         </div>
-
-        <!-- Home Indicator -->
-        <div class="absolute bottom-2 left-1/2 -translate-x-1/2 w-32 h-1 bg-gray-300 rounded-full"></div>
     </div>
 
     <script>
         const SOUNDS = {
-            laugh: 'sounds/laugh_557526.wav',
+            laugh: 'sounds/laugh_381375.mp3',
             wow: 'sounds/wow_167355.mp3',
-            guitar: 'https://cdn.freesound.org/previews/411/411420_5121236-lq.mp3',
+            coin: 'sounds/coin_242857.ogg',
             clap: 'sounds/clap_425663.mp3',
             fire: 'https://cdn.freesound.org/previews/341/341235_5121236-lq.mp3',
             horn: 'https://cdn.freesound.org/previews/320/320506_5121236-lq.mp3',
-            wrong: 'https://cdn.freesound.org/previews/142/142608_1840739-lq.mp3',
-            right: 'https://cdn.freesound.org/previews/171/171671_2437358-lq.mp3',
+            wrong: 'sounds/wrong_700641.wav',
+            right: 'sounds/right_171671.mp3',
             ghost: 'https://cdn.freesound.org/previews/404/404743_5121236-lq.mp3',
             dog: 'https://cdn.freesound.org/previews/459/459992_5121236-lq.mp3',
             bell: 'https://cdn.freesound.org/previews/339/339808_5121236-lq.mp3',
-            cash: 'https://cdn.freesound.org/previews/201/201159_1153925-lq.mp3'
+            cash: 'sounds/cash_554841.mp3'
         };
 
         let audioCtx;
@@ -134,6 +120,8 @@
         let sfxBus;
         let mediaRecorder;
         let micSource;
+        let analyser;
+        let animationId;
         let chunks = [];
         let startTime;
         let timerInterval;
@@ -144,10 +132,13 @@
         const recordingStatus = document.getElementById('recordingStatus');
         const idleStatus = document.getElementById('idleStatus');
         const timerDisplay = document.getElementById('timer');
+        const statusText = document.getElementById('statusText');
         const resultContainer = document.getElementById('resultContainer');
         const audioResult = document.getElementById('audioResult');
         const downloadBtn = document.getElementById('downloadBtn');
         const emojiButtons = document.querySelectorAll('.emoji-card');
+        const canvas = document.getElementById('visualizer');
+        const canvasCtx = canvas.getContext('2d');
 
         async function initAudio() {
             if (audioCtx) return;
@@ -157,9 +148,14 @@
             // Mix bus for recording (includes EVERYTHING)
             mixDest = audioCtx.createMediaStreamDestination();
             
+            // Analyser for visualizer
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 256;
+            
             // Gain node for mic (goes only to mixDest to avoid feedback)
             micGain = audioCtx.createGain();
             micGain.connect(mixDest);
+            micGain.connect(analyser); // Connect to analyser for visualizer
 
             // Gain node for SFX (goes to BOTH mixDest and destination)
             sfxBus = audioCtx.createGain();
@@ -167,9 +163,8 @@
             sfxBus.connect(audioCtx.destination);
 
             // Pre-load sounds
-            const btnText = document.getElementById('btnText');
             startStopBtn.disabled = true;
-            btnText.textContent = 'Loading sounds...';
+            statusText.textContent = 'Loading sounds...';
             
             const loadPromises = Object.entries(SOUNDS).map(async ([key, url]) => {
                 try {
@@ -183,7 +178,7 @@
             await Promise.all(loadPromises);
             
             startStopBtn.disabled = false;
-            btnText.textContent = 'Start Recording';
+            statusText.textContent = 'Tap to start';
         }
 
         async function startRecording() {
@@ -218,6 +213,7 @@
                 isRecording = true;
                 updateUI(true);
                 startTimer();
+                drawVisualizer();
             } catch (err) {
                 console.error('Error starting recording:', err);
                 alert('Could not access microphone.');
@@ -231,9 +227,54 @@
             if (micSource) {
                 micSource.disconnect();
             }
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+            }
             isRecording = false;
             updateUI(false);
             stopTimer();
+        }
+
+        function drawVisualizer() {
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            
+            canvas.width = canvas.offsetWidth * window.devicePixelRatio;
+            canvas.height = canvas.offsetHeight * window.devicePixelRatio;
+            const width = canvas.width;
+            const height = canvas.height;
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const radius = Math.min(width, height) / 3;
+
+            const draw = () => {
+                animationId = requestAnimationFrame(draw);
+                analyser.getByteFrequencyData(dataArray);
+
+                canvasCtx.clearRect(0, 0, width, height);
+                
+                // Draw circular bars
+                const barCount = 40;
+                for (let i = 0; i < barCount; i++) {
+                    const angle = (i / barCount) * Math.PI * 2;
+                    const value = dataArray[i % bufferLength] / 255;
+                    const barHeight = value * (radius * 0.8);
+                    
+                    const x1 = centerX + Math.cos(angle) * radius;
+                    const y1 = centerY + Math.sin(angle) * radius;
+                    const x2 = centerX + Math.cos(angle) * (radius + barHeight);
+                    const y2 = centerY + Math.sin(angle) * (radius + barHeight);
+
+                    canvasCtx.beginPath();
+                    canvasCtx.moveTo(x1, y1);
+                    canvasCtx.lineTo(x2, y2);
+                    canvasCtx.strokeStyle = `rgba(255, 255, 255, ${0.3 + value * 0.7})`;
+                    canvasCtx.lineWidth = 4;
+                    canvasCtx.lineCap = 'round';
+                    canvasCtx.stroke();
+                }
+            };
+            draw();
         }
 
         async function playEmoji(key) {
@@ -248,20 +289,15 @@
         }
 
         function updateUI(recording) {
-            const btnText = document.getElementById('btnText');
-            const btnIcon = document.getElementById('btnIcon');
-
             if (recording) {
-                btnText.textContent = 'Stop Recording';
-                startStopBtn.classList.replace('bg-gray-900', 'bg-red-600');
-                btnIcon.classList.add('animate-pulse');
+                statusText.textContent = 'Recording...';
+                statusText.classList.replace('text-slate-400', 'text-red-500');
                 recordingStatus.classList.remove('hidden');
                 idleStatus.classList.add('hidden');
                 resultContainer.classList.add('hidden');
             } else {
-                btnText.textContent = 'Start Recording';
-                startStopBtn.classList.replace('bg-red-600', 'bg-gray-900');
-                btnIcon.classList.remove('animate-pulse');
+                statusText.textContent = 'Tap to start';
+                statusText.classList.replace('text-red-500', 'text-slate-400');
                 recordingStatus.classList.add('hidden');
                 idleStatus.classList.remove('hidden');
             }
